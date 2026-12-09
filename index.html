@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cardápio 3D</title>
+<meta name="description" content="Cardápio digital com pratos em 3D e realidade aumentada.">
+<meta name="theme-color" content="#050907">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<script src="assets/js/config.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+</head>
+<body>
+
+<div class="demo-bar" id="demoBar" hidden></div>
+
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand">
+      <img id="logo" alt="" hidden>
+      <div><strong id="rName">Cardápio</strong><small id="rSub"></small></div>
+    </div>
+    <div class="top-act">
+      <span class="mesa" id="mesaTag" hidden></span>
+      <button class="icon-btn" id="cartBtn" aria-label="Abrir pedido">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h2l2.4 11h10.2L20 7H6.3"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg>
+        <span class="count" id="cartCount" hidden>0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <h1>Veja cada prato em 3D antes de pedir</h1>
+    <p>Toque num item para girar, aproximar e ver na sua mesa pela câmera do celular.</p>
+  </section>
+
+  <div class="tools">
+    <label class="search">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Buscar no cardápio" autocomplete="off">
+    </label>
+    <div class="chips" id="cats" role="tablist"></div>
+  </div>
+
+  <div class="grid" id="grid" aria-live="polite"></div>
+  <p class="empty" id="empty" hidden>Nenhum item encontrado.</p>
+</main>
+
+<footer class="foot wrap">
+  <span id="footName"></span>
+  <span>Cardápio 3D por Nuvora</span>
+</footer>
+
+<!-- Detalhe do produto -->
+<div class="sheet" id="pSheet" hidden role="dialog" aria-modal="true" aria-labelledby="pName">
+  <div class="sheet-card">
+    <button class="close" data-close aria-label="Fechar">&times;</button>
+    <div class="viewer">
+      <model-viewer id="mv" camera-controls touch-action="pan-y" auto-rotate rotation-per-second="20deg"
+        shadow-intensity="1.2" shadow-softness="0.8" exposure="1.05" environment-image="neutral"
+        ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor"
+        interaction-prompt="none" alt="Modelo 3D do prato">
+        <button slot="ar-button" id="arSlot" class="ar-slot">Ver na minha mesa</button>
+        <div slot="progress-bar" class="mv-progress"><span id="mvBar"></span></div>
+      </model-viewer>
+      <span class="hint">Arraste para girar · pinça para aproximar</span>
+    </div>
+    <div class="pinfo">
+      <div class="prow"><h2 id="pName"></h2><b class="price" id="pPrice"></b></div>
+      <p id="pDesc"></p>
+      <p class="meta" id="pSize"></p>
+      <button class="btn ghost" id="arBtn">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg>
+        Ver na minha mesa
+      </button>
+      <div id="pOpts" class="opts"></div>
+      <label class="obs">Observação <input id="pObs" maxlength="140" placeholder="Ex.: sem cebola"></label>
+      <div class="addrow">
+        <div class="qty"><button data-q="-1" aria-label="Diminuir">−</button><span id="pQty">1</span><button data-q="1" aria-label="Aumentar">+</button></div>
+        <button class="btn" id="addBtn">Adicionar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- QR para abrir no celular (quando o aparelho não tem RA) -->
+<div class="sheet" id="qrSheet" hidden role="dialog" aria-modal="true" aria-labelledby="qrTitle">
+  <div class="sheet-card small">
+    <button class="close" data-close aria-label="Fechar">&times;</button>
+    <h2 id="qrTitle">Abra no celular para ver na mesa</h2>
+    <p>Este aparelho não tem realidade aumentada. Aponte a câmera do celular para o código e toque em "Ver na minha mesa".</p>
+    <div id="qr" class="qr"></div>
+    <p class="meta" id="qrUrl"></p>
+  </div>
+</div>
+
+<!-- Pedido -->
+<div class="sheet side" id="cartSheet" hidden role="dialog" aria-modal="true" aria-labelledby="cartTitle">
+  <div class="sheet-card">
+    <button class="close" data-close aria-label="Fechar">&times;</button>
+    <h2 id="cartTitle">Seu pedido</h2>
+    <div id="cartList" class="clist"></div>
+    <div class="totals" id="totals"></div>
+    <form id="orderForm" class="oform">
+      <label>Seu nome <input id="oName" required maxlength="60" autocomplete="name"></label>
+      <label>Mesa ou endereço <input id="oWhere" required maxlength="140"></label>
+      <button class="btn" id="sendBtn" type="submit">Enviar pedido pelo WhatsApp</button>
+      <p class="meta" id="oMsg" aria-live="polite"></p>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

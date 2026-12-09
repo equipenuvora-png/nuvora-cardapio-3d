@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel do cardápio</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<style>
+.adm{padding:24px 0 60px;display:grid;gap:18px}
+.panel{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.panel h2{font-size:22px;margin-bottom:14px}
+.f{display:grid;gap:12px}
+.f label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+.f input,.f textarea,.f select{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:10px 14px;font:inherit;font-size:16px;color:var(--ink)}
+.f textarea{min-height:90px;resize:vertical}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--surf)}
+.tabs button[aria-selected=true]{background:var(--acc);color:var(--accInk);border-color:var(--acc);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--mute);font-weight:500;font-size:13px}
+td.n{text-align:right;white-space:nowrap}
+.mini{min-height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:14px}
+.mini.del{border-color:#7a2b2b;color:#ff9b9b}
+.prev{height:280px;border-radius:14px;background:var(--bg);position:relative}
+.prev model-viewer{position:absolute;inset:0;width:100%;height:100%}
+.order{border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:6px}
+.order header{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.order ul{margin:0;padding-left:18px;color:var(--mute)}
+.err{color:#ff9b9b;font-size:14px;min-height:20px}
+@media(max-width:600px){.two{grid-template-columns:1fr}.hide-sm{display:none}}
+</style>
+<script src="assets/js/config.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+</head>
+<body>
+<header class="top"><div class="wrap top-in">
+  <div class="brand"><div><strong id="aName">Painel</strong><small>Cardápio 3D · painel do restaurante</small></div></div>
+  <button class="mini" id="sair" hidden>Sair</button>
+</div></header>
+
+<main class="wrap adm">
+  <section class="panel" id="semBanco" hidden>
+    <h2>Painel desativado</h2>
+    <p class="meta">Preencha <code>supabase.url</code> e <code>supabase.anonKey</code> em <code>assets/js/config.js</code> e rode <code>supabase/schema.sql</code>. Sem banco, o cardápio usa <code>data/produtos.json</code>.</p>
+  </section>
+
+  <section class="panel" id="login" hidden style="max-width:420px">
+    <h2>Entrar</h2>
+    <form class="f" id="loginForm">
+      <label>E-mail <input type="email" id="lEmail" required autocomplete="username"></label>
+      <label>Senha <input type="password" id="lPass" required autocomplete="current-password"></label>
+      <button class="btn" type="submit">Entrar</button>
+      <p class="err" id="lErr" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <div id="app" hidden>
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-t="tProd">Produtos</button>
+      <button role="tab" aria-selected="false" data-t="tNovo">Novo produto</button>
+      <button role="tab" aria-selected="false" data-t="tPed">Pedidos</button>
+    </div>
+
+    <section class="panel" id="tProd" style="margin-top:16px">
+      <h2>Produtos</h2>
+      <div style="overflow-x:auto"><table><thead><tr><th>Produto</th><th class="hide-sm">Categoria</th><th>Preço</th><th>Ativo</th><th></th></tr></thead><tbody id="pBody"></tbody></table></div>
+    </section>
+
+    <section class="panel" id="tNovo" hidden style="margin-top:16px">
+      <h2 id="fTitle">Novo produto</h2>
+      <div class="two">
+        <form class="f" id="pForm">
+          <input type="hidden" id="fId">
+          <label>Nome <input id="fNome" required maxlength="80"></label>
+          <div class="two">
+            <label>Categoria <input id="fCat" required maxlength="40" list="catList"></label>
+            <label>Preço (R$) <input id="fPreco" type="number" step="0.01" min="0" required></label>
+          </div>
+          <label>Descrição <textarea id="fDesc" maxlength="300"></textarea></label>
+          <div class="two">
+            <label>Selo (opcional) <input id="fSelo" maxlength="24" placeholder="Ex.: Novo"></label>
+            <label>Tamanho real <input id="fTam" maxlength="40" placeholder="Ex.: 13 cm"></label>
+          </div>
+          <label>Opcionais (um grupo por linha)
+            <textarea id="fOpc" rows="4" placeholder="Acompanhamento (obrigatório, escolha 1): Baião de dois; Arroz e feijão; Batata frita +5&#10;Adicionais (até 3): Queijo coalho +8; Farofa extra +4"></textarea>
+            <small class="meta">Formato: Grupo (obrigatório, escolha 1 / até 3): Item; Item +preço</small></label>
+          <label>Modelo 3D (.glb) <input type="file" id="fGlb" accept=".glb,model/gltf-binary"></label>
+          <label>Modelo para iPhone (.usdz, opcional) <input type="file" id="fUsdz" accept=".usdz"></label>
+          <label>Foto (opcional) <input type="file" id="fImg" accept="image/jpeg,image/png,image/webp"></label>
+          <label>Ordem <input id="fOrdem" type="number" value="0"></label>
+          <button class="btn" type="submit" id="fSalvar">Salvar produto</button>
+          <p class="err" id="fErr" aria-live="polite"></p>
+        </form>
+        <div><div class="prev"><model-viewer id="fPrev" camera-controls auto-rotate shadow-intensity="1" environment-image="neutral" alt="Prévia"></model-viewer></div>
+          <p class="meta" style="margin-top:8px">Prévia do modelo 3D. Ideal: GLB com até 5 MB, base apoiada no chão e medidas em metros.</p></div>
+      </div>
+      <datalist id="catList"></datalist>
+    </section>
+
+    <section class="panel" id="tPed" hidden style="margin-top:16px">
+      <h2>Pedidos</h2>
+      <div id="oList" class="f"></div>
+    </section>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="assets/js/admin.js"></script>
+</body>
+</html>
