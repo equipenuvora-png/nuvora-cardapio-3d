@@ -1,0 +1,135 @@
+[
+  {
+    "id": "smash-duplo",
+    "nome": "Smash Duplo Cheddar",
+    "categoria": "Burgers",
+    "preco": 36.9,
+    "selo": "Mais pedido",
+    "descricao": "Dois smash de 90 g com crosta na chapa, cheddar derretido e pão brioche selado na manteiga.",
+    "modelo_glb": "assets/models/demo-smash.glb",
+    "modelo_usdz": "",
+    "imagem": "",
+    "tamanho_real": "13 cm de diâmetro",
+    "ativo": true,
+    "ordem": 1,
+    "opcionais": []
+  },
+  {
+    "id": "galeto-assado",
+    "nome": "Galeto na Brasa",
+    "categoria": "Pratos",
+    "preco": 42.9,
+    "selo": "Novo",
+    "descricao": "Galeto inteiro marinado por 12 h e assado na brasa, servido com farofa da casa e vinagrete.",
+    "modelo_glb": "assets/models/demo-galeto.glb",
+    "modelo_usdz": "",
+    "imagem": "",
+    "tamanho_real": "Prato de 26 cm",
+    "ativo": true,
+    "ordem": 2,
+    "opcionais": [
+      {
+        "grupo": "Acompanhamento",
+        "min": 1,
+        "max": 1,
+        "itens": [
+          {
+            "nome": "Baião de dois",
+            "preco": 0
+          },
+          {
+            "nome": "Arroz e feijão",
+            "preco": 0
+          },
+          {
+            "nome": "Batata frita",
+            "preco": 5
+          }
+        ]
+      },
+      {
+        "grupo": "Adicionais",
+        "min": 0,
+        "max": 3,
+        "itens": [
+          {
+            "nome": "Queijo coalho grelhado",
+            "preco": 8
+          },
+          {
+            "nome": "Farofa extra",
+            "preco": 4
+          },
+          {
+            "nome": "Vinagrete extra",
+            "preco": 3
+          }
+        ]
+      },
+      {
+        "grupo": "Molho",
+        "min": 0,
+        "max": 1,
+        "itens": [
+          {
+            "nome": "Manteiga de garrafa",
+            "preco": 0
+          },
+          {
+            "nome": "Molho de alho",
+            "preco": 0
+          },
+          {
+            "nome": "Pimenta da casa",
+            "preco": 0
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "batata-rustica",
+    "nome": "Batata Rústica",
+    "categoria": "Acompanhamentos",
+    "preco": 22.9,
+    "selo": "",
+    "descricao": "Batatas com casca, fritas em dupla imersão, com alecrim e sal grosso.",
+    "modelo_glb": "assets/models/demo-batata.glb",
+    "modelo_usdz": "",
+    "imagem": "",
+    "tamanho_real": "Porção de 250 g",
+    "ativo": true,
+    "ordem": 3,
+    "opcionais": []
+  },
+  {
+    "id": "refrigerante-lata",
+    "nome": "Refrigerante 500 ml",
+    "categoria": "Bebidas",
+    "preco": 9.9,
+    "selo": "",
+    "descricao": "Copo de 500 ml com gelo. Consulte os sabores disponíveis.",
+    "modelo_glb": "assets/models/demo-refrigerante.glb",
+    "modelo_usdz": "",
+    "imagem": "",
+    "tamanho_real": "Copo de 500 ml",
+    "ativo": true,
+    "ordem": 4,
+    "opcionais": []
+  },
+  {
+    "id": "brownie-sorvete",
+    "nome": "Brownie com Sorvete",
+    "categoria": "Sobremesas",
+    "preco": 24.9,
+    "selo": "Novo",
+    "descricao": "Brownie de chocolate meio amargo, calda quente, bola de sorvete de creme e morango.",
+    "modelo_glb": "assets/models/demo-brownie.glb",
+    "modelo_usdz": "",
+    "imagem": "",
+    "tamanho_real": "8 cm x 8 cm",
+    "ativo": true,
+    "ordem": 5,
+    "opcionais": []
+  }
+]
